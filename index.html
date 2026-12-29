@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a Free 1-on-1 Property Session with San | PropSeek</title>
+<meta name="description" content="Book a free 30-minute strategy session with San Ranatunga, founder of PropSeek Buyers Agency.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=1">
+<script src="config.js"></script>
+<script src="content.js?v=1"></script>
+<!-- ===== Landing admin (Supabase): config + Meta Pixel + visit/click tracking ===== -->
+<script>
+(function(){
+  var C=window.LP_SUPABASE||{};
+  var OK=C.url&&C.anonKey&&!/YOUR-/.test(C.url+C.anonKey);
+  function hdrs(){var h={'apikey':C.anonKey,'Content-Type':'application/json','Prefer':'return=minimal'};
+    if(/^eyJ/.test(C.anonKey))h.Authorization='Bearer '+C.anonKey;return h;}
+  window.LP_DB={ok:OK,post:function(path,body,keepalive){
+    return fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:'POST',headers:hdrs(),body:JSON.stringify(body),keepalive:!!keepalive});}};
+
+  /* ---- Meta Pixel (ID comes from Admin > Settings) ---- */
+  function loadPixel(id){
+    if(!id||window.fbq||/[?&]preview=1/.test(location.search))return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',id);fbq('track','PageView');
+  }
+  var cached=null;try{cached=localStorage.getItem('lp_pixel');}catch(e){}
+  if(cached)loadPixel(cached);
+  if(OK)LP_DB.post('rpc/get_public_config',{}).then(function(r){return r.json();}).then(function(c){
+    var id=(c&&c.pixel_id)||'';try{localStorage.setItem('lp_pixel',id);}catch(e){}
+    if(id&&id!==cached)loadPixel(id);
+    window.LP_remote=(c&&c.content)||null;window.LP_onRemote&&LP_onRemote(window.LP_remote);
+  }).catch(function(){window.LP_onRemote&&LP_onRemote(null);});
+  if(!OK)setTimeout(function(){window.LP_onRemote&&LP_onRemote(null);},0);
+
+  /* ---- Analytics tracker ---- */
+  function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+  function get(k,st){try{return st.getItem(k);}catch(e){return null;}}
+  function set(k,v,st){try{st.setItem(k,v);}catch(e){}}
+  var vid=get('lp_vid',localStorage);if(!vid){vid=rid();set('lp_vid',vid,localStorage);}
+  var sid=get('lp_sid',sessionStorage);if(!sid){sid=rid();set('lp_sid',sid,sessionStorage);}
+  var isAdmin=get('lp_admin',localStorage)==='1'||/[?&]notrack/.test(location.search);
+  var qs=new URLSearchParams(location.search);
+  ['utm_source','utm_medium','utm_campaign'].forEach(function(k){if(qs.get(k))set('lp_'+k,qs.get(k),sessionStorage);});
+  var sent={};
+  function track(type,label,once){
+    if(once){if(sent[type])return;sent[type]=1;}
+    if(!OK||isAdmin||/[?&]preview=1/.test(location.search))return;
+    LP_DB.post('events',{type:type,visitor_id:vid,session_id:sid,label:(label||'').slice(0,120),page:location.pathname,
+      referrer:(document.referrer||'').slice(0,255),utm_source:get('lp_utm_source',sessionStorage)||'',
+      utm_medium:get('lp_utm_medium',sessionStorage)||'',utm_campaign:get('lp_utm_campaign',sessionStorage)||''},true).catch(function(){});
+  }
+  window.LPTrack={track:track,vid:vid,sid:sid};
+  track('pageview');
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href="#register"],a.btn,a.nav-cta');
+    if(!a)return;
+    var where=a.closest('.mcta')?'sticky mobile':a.closest('nav')?'nav':(function(){var s=a.closest('section,header');return s?(s.id||s.className.split(' ')[0]):'page';})();
+    var txt=(a.textContent||'').replace(/\s+/g,' ').trim().slice(0,60);
+    track('cta_click',txt+' · '+where);
+    if(window.fbq)fbq('trackCustom','CTAClick',{button:txt,location:where});
+  },true);
+  document.addEventListener('focusin',function(e){
+    if(e.target.closest&&e.target.closest&&e.target.closest('#leadForm')){track('form_start','',true);if(window.fbq&&!sent._fb){sent._fb=1;fbq('trackCustom','FormStart');}}
+  });
+  window.addEventListener('scroll',function(){
+    var h=document.documentElement,p=(h.scrollTop+innerHeight)/h.scrollHeight;
+    if(p>=.5)track('scroll_50','',true);if(p>=.9)track('scroll_90','',true);
+  },{passive:true});
+  var vis=0,t=setInterval(function(){if(!document.hidden&&++vis>=30){track('engaged_30s','',true);clearInterval(t);}},1000);
+})();
+</script>
+</head>
+<body class="loading">
+<div id="page"></div>
+<div class="modal" id="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button class="modal-x" aria-label="Close">×</button><div id="modalBody"></div></div></div>
+<script src="assets/site.js?v=1"></script>
+</body>
+</html>
