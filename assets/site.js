@@ -29,6 +29,16 @@
     return `<div class="video-wrap"><div class="video">${inner}</div>${v.caption ? `<p class="cap">${esc(v.caption)}</p>` : ''}</div>`;
   }
 
+  // optional hero photo, darkened with the dark theme colour so the text stays readable
+  function heroBg() {
+    const src = url(C.hero.background); if (!src) return '';
+    const hex = /^#[0-9a-f]{6}$/i.test(C.theme.navy) ? C.theme.navy : '#0b1a33';
+    const a = Math.max(0, Math.min(100, +C.hero.overlay || 0)) / 100;
+    const shade = `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')},${a})`;
+    const safe = src.replace(/["'()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+    return ` style="background:linear-gradient(${shade},${shade}),url('${esc(safe)}') center/cover no-repeat,${hex}"`;
+  }
+
   /* ---------------- sections ---------------- */
   const head = (s, cls = '') => `<h2 class="center ${cls}">${esc(s.title)}</h2>${s.text ? `<p class="center sub">${esc(s.text)}</p>` : ''}`;
   const img = (src, alt, fallback) => url(src) ? `<img class="ph" src="${esc(url(src))}" alt="${esc(alt)}" loading="lazy">` : `<div class="ph">${esc(fallback)}</div>`;
@@ -45,12 +55,12 @@
     const H = C.header, h = C.hero, F = C.form, L = F.labels, O = F.options, f = C.footer;
     const logo = url(H.logo);
     let out = `
-<header class="navy" id="top">
+<header class="navy" id="top"${heroBg()}>
   <div class="top"><div class="wrap">
     <a href="#top" class="logo">${logo ? `<img src="${esc(logo)}" alt="PropSeek Buyers Agency">` : '<b>PropSeek</b>'}</a>
     <div class="top-r">${H.phone ? `<a class="phone" href="${esc(tel(H.phone))}">${esc(H.phone)}</a>` : ''}<a href="#register" class="btn sm nav-cta">${esc(H.button)}</a></div>
   </div></div>
-  <div class="wrap hero">
+  <div class="wrap hero${C.video.showInHero ? '' : ' solo'}">
     <div>
       <div class="eyebrow">${esc(h.eyebrow)}</div>
       <h1>${esc(h.title)}</h1>
@@ -58,17 +68,19 @@
       <div class="stats">${list(h.stats).map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('')}</div>
       <div class="hero-act"><a href="#register" class="btn">${esc(h.button)}</a>${h.rating ? `<a href="#reviews"><span class="stars">★★★★★</span> ${esc(h.rating)}</a>` : ''}</div>
     </div>
-    ${videoHtml()}
+    ${C.video.showInHero ? videoHtml() : ''}
   </div>
 </header>
 <main>
-<section class="sec cream" id="register"><div class="wrap form-grid">
+<section class="sec cream" id="intro">
+${C.video.showInForm && C.video.fullWidthInForm ? `<div class="wrap video-full">${videoHtml()}</div>` : ''}
+<div class="wrap form-grid" id="register">
   <div class="form-copy">
     <div class="eyebrow">${esc(F.step)}</div>
     <h2>${esc(F.title)}</h2>
     <p>${esc(F.text)}</p>
     <ul class="ticks">${list(F.ticks).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    ${C.video.showInForm ? videoHtml() : ''}
+    ${C.video.showInForm && !C.video.fullWidthInForm ? videoHtml() : ''}
   </div>
   <div class="panel" id="formCard">
     <form id="leadForm" novalidate>

@@ -11,6 +11,8 @@ window.LP_DEFAULT_CONTENT = {
   "theme": { "navy": "#0b1a33", "gold": "#e0bd0b", "cream": "#f5f4ef" },
   "header": { "logo": "assets/logo.webp", "phone": "1300 865 821", "button": "Book a free session" },
   "hero": {
+    "background": "",
+    "overlay": 70,
     "eyebrow": "Residential & commercial buyers agency",
     "title": "Plan your next property 1-on-1 with San",
     "text": "Book a free 30-minute strategy session with San Ranatunga, founder of PropSeek. He built an $8.5M portfolio in 7 years and now helps clients buy the right property, in the right suburb, at the right price.",
@@ -27,7 +29,9 @@ window.LP_DEFAULT_CONTENT = {
     "poster": "",
     "caption": "A 60-second hello from San: who he is and what happens in your free session.",
     "placeholder": "San's intro video",
-    "showInForm": true
+    "showInForm": true,
+    "showInHero": true,
+    "fullWidthInForm": true
   },
   "form": {
     "step": "Step 1 of 2",

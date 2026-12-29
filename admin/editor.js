@@ -21,10 +21,10 @@
   const L = [['firstName', 'First name'], ['mobile', 'Mobile'], ['email', 'Email'], ['state', 'State'], ['lookingTo', 'Looking to do'], ['equity', 'Equity / savings'], ['timeline', 'Timeline'], ['preapproval', 'Pre-approval']];
   const SCHEMA = [
     ['Header', [['header.logo', 'Logo', 'image'], ['header.phone', 'Phone', 'text'], ['header.button', 'Button text', 'text']]],
-    ['Hero', [['hero.eyebrow', 'Small heading', 'text'], ['hero.title', 'Main heading', 'area'], ['hero.text', 'Text', 'area'],
+    ['Hero', [['hero.background', 'Background image (optional)', 'image'], ['hero.overlay', 'Darkness over the image, 0-100 (higher = text easier to read)', 'num'], ['hero.eyebrow', 'Small heading', 'text'], ['hero.title', 'Main heading', 'area'], ['hero.text', 'Text', 'area'],
       ['hero.stats', 'Numbers', 'list', [['value', 'Number', 'text'], ['label', 'Label', 'text']]], ['hero.button', 'Button text', 'text'], ['hero.rating', 'Rating line', 'text']]],
     ['Video (hero + form section)', [['video.url', 'Video: YouTube, Vimeo or Facebook link, or upload an MP4', 'video'], ['video.poster', 'Cover image (optional)', 'image'],
-      ['video.caption', 'Caption', 'area'], ['video.placeholder', 'Text shown while there is no video', 'text'], ['video.showInForm', 'Also show the video in the form section', 'bool']]],
+      ['video.caption', 'Caption', 'area'], ['video.placeholder', 'Text shown while there is no video', 'text'], ['video.showInHero', 'Show the video in the hero (top) section', 'bool'], ['video.showInForm', 'Show the video in the second (form) section', 'bool'], ['video.fullWidthInForm', 'Second section: full-width video (untick = small, beside the form)', 'bool']]],
     ['Booking form', [['form.step', 'Small heading', 'text'], ...TT('form'), ['form.text', 'Text', 'area'], ['form.ticks', 'Tick points (one per line)', 'lines'],
       ...L.map(([k, n]) => ['form.labels.' + k, 'Field label: ' + n, 'text']),
       ...L.slice(3).map(([k, n]) => ['form.options.' + k, 'Choices for “' + n + '” (one per line)', 'lines']),

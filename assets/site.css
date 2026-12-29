@@ -162,3 +162,10 @@ footer{background:#081326;color:#aeb8cc;padding:28px 0 36px;font-size:13px}
   .hero-act .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* wide video above the booking form */
+.video-full{margin-bottom:56px}
+.video-full .cap{text-align:center}
+#register{scroll-margin-top:24px}
+.hero.solo{grid-template-columns:minmax(0,760px)}
+@media (max-width:620px){.video-full{margin-bottom:36px}}
