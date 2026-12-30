@@ -169,3 +169,6 @@ footer{background:#081326;color:#aeb8cc;padding:28px 0 36px;font-size:13px}
 #register{scroll-margin-top:24px}
 .hero.solo{grid-template-columns:minmax(0,760px)}
 @media (max-width:620px){.video-full{margin-bottom:36px}}
+
+/* picture used instead of the hero video */
+.hero-img{justify-self:center;max-width:100%;max-height:520px;border-radius:12px}

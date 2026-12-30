@@ -13,6 +13,7 @@ window.LP_DEFAULT_CONTENT = {
   "hero": {
     "background": "",
     "overlay": 70,
+    "image": "",
     "eyebrow": "Residential & commercial buyers agency",
     "title": "Plan your next property 1-on-1 with San",
     "text": "Book a free 30-minute strategy session with San Ranatunga, founder of PropSeek. He built an $8.5M portfolio in 7 years and now helps clients buy the right property, in the right suburb, at the right price.",

@@ -60,7 +60,7 @@
     <a href="#top" class="logo">${logo ? `<img src="${esc(logo)}" alt="PropSeek Buyers Agency">` : '<b>PropSeek</b>'}</a>
     <div class="top-r">${H.phone ? `<a class="phone" href="${esc(tel(H.phone))}">${esc(H.phone)}</a>` : ''}<a href="#register" class="btn sm nav-cta">${esc(H.button)}</a></div>
   </div></div>
-  <div class="wrap hero${C.video.showInHero ? '' : ' solo'}">
+  <div class="wrap hero${C.video.showInHero || url(h.image) ? '' : ' solo'}">
     <div>
       <div class="eyebrow">${esc(h.eyebrow)}</div>
       <h1>${esc(h.title)}</h1>
@@ -68,7 +68,7 @@
       <div class="stats">${list(h.stats).map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('')}</div>
       <div class="hero-act"><a href="#register" class="btn">${esc(h.button)}</a>${h.rating ? `<a href="#reviews"><span class="stars">★★★★★</span> ${esc(h.rating)}</a>` : ''}</div>
     </div>
-    ${C.video.showInHero ? videoHtml() : ''}
+    ${url(h.image) ? `<img class="hero-img" src="${esc(url(h.image))}" alt="">` : C.video.showInHero ? videoHtml() : ''}
   </div>
 </header>
 <main>
