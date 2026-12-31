@@ -23,26 +23,34 @@
   function videoHtml() {
     const v = C.video, info = videoInfo(v.url), poster = url(v.poster) || (info && info.thumb) || '';
     let inner;
-    if (!info) inner = poster ? `<img src="${esc(poster)}" alt="">` : `<span>${esc(v.placeholder)}</span>`;
+    if (!info) inner = poster ? `<img src="${esc(poster)}" alt="">` : `<div class="soon"><i aria-hidden="true">▷</i>${esc(v.placeholder)}</div>`;
     else if (info.file) inner = `<video controls preload="metadata" playsinline src="${esc(info.file)}" ${poster ? `poster="${esc(poster)}"` : ''}></video>`;
     else inner = `<button type="button" class="play" data-embed="${esc(info.embed)}" aria-label="Play video" style="${poster ? `background-image:url('${esc(poster.replace(/'/g, '%27'))}')` : ''}"><i></i></button>`;
     return `<div class="video-wrap"><div class="video">${inner}</div>${v.caption ? `<p class="cap">${esc(v.caption)}</p>` : ''}</div>`;
   }
 
-  // optional hero photo, darkened with the dark theme colour so the text stays readable
+  // **word** = emphasis; everything else is plain text
+  const rich = (s, tag = 'strong') => esc(s).replace(/\*\*(.+?)\*\*/g, `<${tag}>$1</${tag}>`);
+  const rgb = (hex, d) => { const c = /^#[0-9a-f]{6}$/i.test(hex) ? hex : d; return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); };
+
+  // hero photo with the dark theme colour over it, so the text stays readable
   function heroBg() {
     const src = url(C.hero.background); if (!src) return '';
-    const hex = /^#[0-9a-f]{6}$/i.test(C.theme.navy) ? C.theme.navy : '#0b1a33';
-    const a = Math.max(0, Math.min(100, +C.hero.overlay || 0)) / 100;
-    const shade = `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')},${a})`;
-    const safe = src.replace(/["'()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
-    return ` style="background:linear-gradient(${shade},${shade}),url('${esc(safe)}') center/cover no-repeat,${hex}"`;
+    const c = rgb(C.theme.deep, '#0a2036').join(','), a = Math.max(0, Math.min(100, +C.hero.overlay || 0)) / 100;
+    const shade = url(C.hero.image) ? `rgba(${c},${a}),rgba(${c},${a})` : `rgba(${c},${a}) 0%,rgba(${c},${a}) 38%,rgba(${c},${a * .25}) 80%`;
+    const safe = src.replace(/["'()\\\s]/g, x => '%' + x.charCodeAt(0).toString(16).padStart(2, '0'));
+    return `<div class="hero-bg" style="background-image:url('${esc(safe)}')"></div><div class="hero-shade" style="background:linear-gradient(90deg,${shade});--shade:rgba(${c},${a})"></div>`;
   }
 
   /* ---------------- sections ---------------- */
-  const head = (s, cls = '') => `<h2 class="center ${cls}">${esc(s.title)}</h2>${s.text ? `<p class="center sub">${esc(s.text)}</p>` : ''}`;
-  const img = (src, alt, fallback) => url(src) ? `<img class="ph" src="${esc(url(src))}" alt="${esc(alt)}" loading="lazy">` : `<div class="ph">${esc(fallback)}</div>`;
+  const kick = t => t ? `<div class="kicker">${esc(t)}</div>` : '';
+  const head = s => `${kick(s.eyebrow)}<h2>${rich(s.title)}</h2>${s.text ? `<p class="lead">${rich(s.text)}</p>` : ''}`;
+  const pic = (src, alt, cls = '') => url(src) ? `<img class="${cls}" src="${esc(url(src))}" alt="${esc(alt)}" loading="lazy">` : '';
   const tel = p => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
+  const ext = 'target="_blank" rel="noopener"';
+  // booking buttons go to the form, or straight to the calendar when the form is switched off
+  const book = () => { const b = !C.form.enabled && /^https?:\/\//i.test(C.form.bookingUrl) ? C.form.bookingUrl : ''; return b ? `href="${esc(b)}" ${ext}` : 'href="#register"'; };
+  const btn = (label, cls = '') => label ? `<a class="btn ${cls}" ${book()}>${esc(label)}</a>` : '';
 
   function field(name, label, type, extra) {
     return `<div class="field"><label for="${name}">${esc(label)}</label><input id="${name}" name="${name}" type="${type}" ${extra}><span class="msg"></span></div>`;
@@ -53,36 +61,52 @@
 
   function render() {
     const H = C.header, h = C.hero, F = C.form, L = F.labels, O = F.options, f = C.footer;
-    const logo = url(H.logo);
+    const logoHtml = `<a href="#top" class="logo">${url(H.logo) ? `<img src="${esc(url(H.logo))}" alt="PropSeek Buyers Agency">` : 'PropSeek'}</a>`;
     let out = `
-<header class="navy" id="top"${heroBg()}>
-  <div class="top"><div class="wrap">
-    <a href="#top" class="logo">${logo ? `<img src="${esc(logo)}" alt="PropSeek Buyers Agency">` : '<b>PropSeek</b>'}</a>
-    <div class="top-r">${H.phone ? `<a class="phone" href="${esc(tel(H.phone))}">${esc(H.phone)}</a>` : ''}<a href="#register" class="btn sm nav-cta">${esc(H.button)}</a></div>
-  </div></div>
-  <div class="wrap hero${C.video.showInHero || url(h.image) ? '' : ' solo'}">
-    <div>
-      <div class="eyebrow">${esc(h.eyebrow)}</div>
-      <h1>${esc(h.title)}</h1>
-      <p class="lead">${esc(h.text)}</p>
-      <div class="stats">${list(h.stats).map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('')}</div>
-      <div class="hero-act"><a href="#register" class="btn">${esc(h.button)}</a>${h.rating ? `<a href="#reviews"><span class="stars">★★★★★</span> ${esc(h.rating)}</a>` : ''}</div>
-    </div>
-    ${url(h.image) ? `<img class="hero-img" src="${esc(url(h.image))}" alt="">` : C.video.showInHero ? videoHtml() : ''}
-  </div>
-</header>
+<header class="topbar" id="top"><div class="wrap">${logoHtml}
+  <div class="top-r">${H.phone ? `<a class="phone" href="${esc(tel(H.phone))}">${esc(H.phone)}</a>` : ''}${btn(H.button, 'nav-cta')}</div></div></header>
 <main>
-<section class="sec cream" id="intro">
-${C.video.showInForm && C.video.fullWidthInForm ? `<div class="wrap video-full">${videoHtml()}</div>` : ''}
-<div class="wrap form-grid" id="register">
-  <div class="form-copy">
-    <div class="eyebrow">${esc(F.step)}</div>
-    <h2>${esc(F.title)}</h2>
-    <p>${esc(F.text)}</p>
-    <ul class="ticks">${list(F.ticks).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    ${C.video.showInForm && !C.video.fullWidthInForm ? videoHtml() : ''}
-  </div>
-  <div class="panel" id="formCard">
+<section class="hero${url(h.image) ? '' : ' solo'}" id="hero">${heroBg()}<div class="wrap"><div>
+  ${kick(h.eyebrow)}<h1>${rich(h.title, 'em')}</h1><p>${rich(h.text)}</p>${btn(h.button)}${h.fine ? `<p class="fine">${esc(h.fine)}</p>` : ''}</div>
+  ${url(h.image) ? `<div><div class="image-wrap"><img class="hero-photo" src="${esc(url(h.image))}" alt=""></div>${h.imageNote ? `<div class="image-note">${esc(h.imageNote)}</div>` : ''}</div>` : ''}
+</div></section>`;
+
+    const N = C.stats;
+    if (N.show && list(N.items).length) out += `<section class="stats" aria-label="PropSeek experience"><div class="wrap">${list(N.items).map(x => `<div class="stat${x.highlight ? ' hot' : ''}"><strong${/^★+$/.test(x.value) ? ` class="rating" aria-label="${x.value.length} stars"` : ''}>${esc(x.value)}</strong><span>${esc(x.label)}</span></div>`).join('')}</div></section>`;
+
+    const S = C.story, V = C.video;
+    if (S.show) out += `<section class="section story" id="about"><div class="wrap">${kick(S.eyebrow)}<h2>${rich(S.title)}</h2><div class="founder-grid"><div>
+      ${V.show ? videoHtml() : ''}
+      ${list(S.metrics).length ? `<div class="metrics">${list(S.metrics).map(x => `<div><strong>${esc(x.value)}</strong><span>${esc(x.label)}</span></div>`).join('')}</div>` : ''}</div>
+      <div class="founder-copy"><div class="founder">${pic(S.photo, S.name, 'portrait')}<p class="signature">${esc(S.name)}<span>${esc(S.role)}</span></p></div>
+      ${String(S.text || '').split(/\n\s*\n/).map(p => `<p class="lead">${rich(p)}</p>`).join('')}${btn(S.button)}</div></div></div></section>`;
+
+    const P = C.pains;
+    if (P.show) out += `<section class="section"><div class="wrap two"><div>${head(P)}</div><div class="pains">${list(P.items).map(x => `<div class="pain"><span class="check" aria-hidden="true">✓</span>${esc(x)}</div>`).join('')}</div></div></section>`;
+
+    const T = C.strategy;
+    if (T.show) out += `<section class="section pale"><div class="wrap">${head(T)}<div class="grid">${list(T.items).map(x => `<article class="step"><h3>${esc(x.title)}</h3><p>${rich(x.text)}</p></article>`).join('')}</div></div></section>`;
+
+    const E = C.events;
+    if (E.show && list(E.items).length) out += `<section class="section line" id="events"><div class="wrap">${head(E)}<div class="event-grid">${list(E.items).map(x => `<figure class="event">${pic(x.image, x.caption)}${x.caption || x.detail ? `<figcaption><strong>${esc(x.caption)}</strong><span>${esc(x.detail)}</span></figcaption>` : ''}</figure>`).join('')}</div></div></section>`;
+
+    const W = C.why, B = C.purchases, cases = B.show ? list(B.items) : [];
+    if (W.show || cases.length) out += `<section class="section" id="purchases"><div class="wrap">${W.show ? `${head(W)}
+      ${url(W.image) || W.imageTitle ? `<div class="sold${url(W.image) ? '' : ' nopic'}">${pic(W.image, W.imageText)}<div class="sold-copy">${kick(W.imageEyebrow)}<h3>${esc(W.imageTitle)}</h3><p>${esc(W.imageText)}</p></div></div>` : ''}
+      <div class="proof-row">${list(W.links).map(x => `<div class="proof"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${url(x.url) ? `<a href="${esc(url(x.url))}" ${ext}>${esc(x.link)}</a>` : ''}</div>`).join('')}</div>` : ''}
+      ${cases.map(x => `<article class="case${url(x.image) ? '' : ' nopic'}"><div class="case-copy">${kick(B.eyebrow)}<h3>${esc(x.place)}</h3><dl>${list(x.rows).map(r => { const i = r.indexOf(':'); return i < 0 ? `<div><dd>${esc(r)}</dd></div>` : `<div><dt>${esc(r.slice(0, i).trim())}</dt><dd>${esc(r.slice(i + 1).trim())}</dd></div>`; }).join('')}</dl>${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}</div>${pic(x.image, 'Property purchased in ' + x.place)}</article>`).join('')}
+    </div></section>`;
+
+    const R = C.reviews;
+    if (R.show && list(R.items).length) out += `<section class="section pale" id="reviews"><div class="wrap center">
+      <h2>${esc(R.title)}</h2>
+      ${R.summary ? `<p><span class="stars">★★★★★</span> ${url(R.pageUrl) ? `<a href="${esc(url(R.pageUrl))}" ${ext}>${esc(R.summary)}</a>` : esc(R.summary)}</p>` : ''}
+      <div class="slider"><div class="track" id="track">${list(R.items).map((x, i) => `<button type="button" class="review" data-review="${i}"><span class="stars">${stars(x.stars)}</span><span>“${esc(x.text)}”</span><b>${esc(x.name)}</b>${url(x.facebookUrl) ? '<small>View on Facebook →</small>' : ''}</button>`).join('')}</div>
+      <div class="slide-nav"><button type="button" class="arrow" data-slide="-1" aria-label="Previous review">‹</button><div class="dots" id="dots"></div><button type="button" class="arrow" data-slide="1" aria-label="Next review">›</button></div></div>
+    </div></section>`;
+
+    const K = C.booking, points = list(K.points).length ? `<ul>${list(K.points).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+    out += `<section class="section booking" id="register"><div class="wrap two"><div>${head(K)}${F.enabled ? points : ''}</div><div class="booking-card" id="formCard"><h3>${esc(K.cardTitle)}</h3>${F.enabled ? `
     <form id="leadForm" novalidate>
       <div class="fields">
         ${field('first_name', L.firstName, 'text', 'autocomplete="given-name" maxlength="100" placeholder="Your first name"')}
@@ -96,63 +120,31 @@ ${C.video.showInForm && C.video.fullWidthInForm ? `<div class="wrap video-full">
       </div>
       <div class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
       <label class="consent" id="consentWrap"><input type="checkbox" id="consent" name="consent"><span>${esc(F.consent)}</span></label>
-      <button type="submit" class="btn btn-navy" id="submitBtn">${esc(F.button)}</button>
-      <p class="privacy">${esc(F.privacy)}</p>
+      <button type="submit" class="btn" id="submitBtn">${esc(F.button)}</button>
+      <p class="fine">${esc(F.privacy)}</p>
       <div class="form-status" id="formStatus" role="alert"></div>
     </form>
-    <div class="success" aria-live="polite" id="success"></div>
-  </div>
-</div></section>`;
-
-    const S = C.session;
-    if (S.show) out += `<section class="sec"><div class="wrap">${head(S)}<div class="grid3">${list(S.items).map((x, i) => `<div class="num-card"><em>${String(i + 1).padStart(2, '0')}</em><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join('')}</div></div></section>`;
-
-    const A = C.audience, V = C.services;
-    if (A.show || V.show) out += `<section class="sec cream"><div class="wrap">
-      ${A.show ? `${head(A)}<div class="grid3">${list(A.items).map(x => `<div class="who"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join('')}</div>` : ''}
-      ${V.show ? `${head(V, A.show ? 'services-title' : '')}<div class="grid3">${list(V.items).map(x => `<div class="svc"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join('')}</div>` : ''}
-    </div></section>`;
-
-    const D = C.advocate;
-    if (D.show) out += `<section class="sec navy"><div class="wrap adv">
-      <div class="adv-photo">${url(D.photo) ? `<img src="${esc(url(D.photo))}" alt="${esc(D.signature)}" loading="lazy">` : ''}</div>
-      <div><div class="eyebrow">${esc(D.eyebrow)}</div><h2>${esc(D.title)}</h2><p>${esc(D.text)}</p><p class="sig">${esc(D.signature)}</p></div>
-    </div></section>`;
-
-    const P = C.purchases;
-    if (P.show && list(P.items).length) out += `<section class="sec cream"><div class="wrap">${head(P)}<div class="grid3">${list(P.items).map(x => `<div class="purchase">${img(x.image, x.detail, 'Purchase photo')}<div><b>${esc(x.price)}</b><span>${esc(x.detail)}</span></div></div>`).join('')}</div></div></section>`;
-
-    const E = C.events;
-    if (E.show && list(E.items).length) out += `<section class="sec" id="events"><div class="wrap">${head(E)}<div class="grid3">${list(E.items).map(x => `<figure class="event">${img(x.image, x.caption, 'Event photo')}<figcaption>${esc(x.caption)}</figcaption></figure>`).join('')}</div></div></section>`;
-
-    const T = C.steps;
-    if (T.show) out += `<section class="sec cream"><div class="wrap">${head(T)}<div class="grid3">${list(T.items).map((x, i) => `<div class="step"><em>${i + 1}</em><div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div></div>`).join('')}</div></div></section>`;
-
-    const R = C.reviews;
-    if (R.show && list(R.items).length) out += `<section class="sec" id="reviews"><div class="wrap">
-      <h2 class="center">${esc(R.title)}</h2>
-      ${R.summary ? `<p class="center sub"><span class="stars">★★★★★</span> ${url(R.pageUrl) ? `<a href="${esc(url(R.pageUrl))}" target="_blank" rel="noopener">${esc(R.summary)}</a>` : esc(R.summary)}</p>` : ''}
-      <div class="slider"><div class="track" id="track">${list(R.items).map((x, i) => `<button type="button" class="review" data-review="${i}"><span class="stars">${stars(x.stars)}</span><span>“${esc(x.text)}”</span><b>${esc(x.name)}</b>${url(x.facebookUrl) ? '<small>View on Facebook →</small>' : ''}</button>`).join('')}</div>
-      <div class="slide-nav"><button type="button" class="arrow" data-slide="-1" aria-label="Previous review">‹</button><div class="dots" id="dots"></div><button type="button" class="arrow" data-slide="1" aria-label="Next review">›</button></div></div>
-    </div></section>`;
+    <div class="success" aria-live="polite" id="success"></div>` : `${points}${btn(K.directButton)}<p class="fine">${esc(K.directNote)}</p>`}</div></div></section>`;
 
     const Q = C.faq, qs = list(Q.items).filter(x => x.q && x.a); // questions without an answer stay hidden
-    if (Q.show && qs.length) out += `<section class="sec cream"><div class="wrap"><h2 class="center">${esc(Q.title)}</h2><div class="faq">${qs.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div></div></section>`;
-
-    const K = C.cta;
-    if (K.show) out += `<section class="sec navy final center"><div class="wrap"><h2>${esc(K.title)}</h2><p class="sub">${esc(K.text)}</p><a href="#register" class="btn">${esc(K.button)}</a></div></section>`;
+    if (Q.show && qs.length) out += `<section class="section pale"><div class="wrap faq"><h2>${esc(Q.title)}</h2>${qs.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div></section>`;
 
     const site = f.website ? (/^https?:/i.test(f.website) ? f.website : 'https://' + f.website) : '';
-    out += `</main><footer><div class="wrap"><div class="foot"><span>${esc(f.company)}</span><span>${[
+    out += `</main><footer class="foot"><div class="wrap"><div class="foothead">${logoHtml}<div>${[
       f.phone && `<a href="${esc(tel(f.phone))}">${esc(f.phone)}</a>`,
       f.email && `<a href="mailto:${esc(f.email)}">${esc(f.email)}</a>`,
-      url(site) && `<a href="${esc(site)}" target="_blank" rel="noopener">${esc(f.website)}</a>`].filter(Boolean).join(' · ')}</span></div><p class="disc">${esc(f.disclaimer)}</p></div></footer>`;
+      url(site) && `<a href="${esc(site)}" ${ext}>${esc(f.websiteLabel || f.website)}</a>`].filter(Boolean).join('')}</div></div><p>${esc(f.disclaimer)}</p><p>${esc(f.company)}</p></div></footer>`;
+    if (C.mobileBar.show) out += `<div class="mcta" id="mcta">${btn(C.mobileBar.button)}</div>`;
 
     $('#page').innerHTML = out;
     document.title = C.seo.title;
     const md = $('meta[name="description"]'); if (md) md.content = C.seo.description;
-    for (const k of ['navy', 'gold', 'cream']) if (/^#[0-9a-f]{6}$/i.test(C.theme[k])) document.documentElement.style.setProperty('--' + k, C.theme[k]);
-    bindForm(); bindSlider();
+    for (const k of ['deep', 'navy', 'gold', 'paper']) if (/^#[0-9a-f]{6}$/i.test(C.theme[k])) document.documentElement.style.setProperty('--' + k, C.theme[k]);
+    if (F.enabled) bindForm();
+    bindSlider();
+    // the sticky mobile button gets out of the way while the form is on screen
+    const bar = $('#mcta');
+    if (bar && 'IntersectionObserver' in window) new IntersectionObserver(e => bar.classList.toggle('off', e[e.length - 1].isIntersecting)).observe($('#register'));
   }
 
   /* ---------------- review slideshow ---------------- */
@@ -302,7 +294,7 @@ ${C.video.showInForm && C.video.fullWidthInForm ? `<div class="wrap video-full">
 
   /* ---------------- load content ---------------- */
   function show(saved) {
-    const next = LP_mergeContent(LP_DEFAULT_CONTENT, saved || {}), sig = JSON.stringify(next);
+    const next = LP_mergeContent(LP_DEFAULT_CONTENT, LP_upgradeContent(saved)), sig = JSON.stringify(next);
     document.body.classList.remove('loading');
     if (sig === shown) return;
     // don't wipe the form while someone is filling it in

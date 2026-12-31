@@ -1,6 +1,12 @@
 # PropSeek Landing Page + Admin: GitHub Pages + Supabase
 
-## What's new in this version
+## Version 3: new design
+- Page design and text follow the "Make 9 to 5 Work Optional" page, with normal website font sizes.
+- Every image (hero background, optional right side image, San, events, sold photo, purchases, video cover, logo) is changed in **Admin → Landing page**.
+- The first time you open the page after this update, text saved for the earlier design is not used. Your logo, hero photo, video, form choices, reviews and uploaded event photos are carried over.
+- No database change is needed if `setup.sql` was already run for the previous version.
+
+## Earlier version
 - Landing page: "Book a free session with San". **All text, images, video, reviews, form choices and colours are edited in Admin → Landing page.**
 - **Admin → Updates**: upload a `.json` (content) or `.zip` (site files) update.
 

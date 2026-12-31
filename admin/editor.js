@@ -19,31 +19,34 @@
   const TT = k => [[k + '.title', 'Heading', 'text']];
   const TEXTS = [['title', 'Title', 'text'], ['text', 'Text', 'area']];
   const L = [['firstName', 'First name'], ['mobile', 'Mobile'], ['email', 'Email'], ['state', 'State'], ['lookingTo', 'Looking to do'], ['equity', 'Equity / savings'], ['timeline', 'Timeline'], ['preapproval', 'Pre-approval']];
+  const EY = k => [k + '.eyebrow', 'Small heading', 'text'], TX = k => [k + '.text', 'Text', 'area'];
   const SCHEMA = [
-    ['Header', [['header.logo', 'Logo', 'image'], ['header.phone', 'Phone', 'text'], ['header.button', 'Button text', 'text']]],
-    ['Hero', [['hero.background', 'Background image (optional)', 'image'], ['hero.overlay', 'Darkness over the image, 0-100 (higher = text easier to read)', 'num'], ['hero.image', 'Right side image (replaces the video in this section; remove it to show the video again)', 'image'], ['hero.eyebrow', 'Small heading', 'text'], ['hero.title', 'Main heading', 'area'], ['hero.text', 'Text', 'area'],
-      ['hero.stats', 'Numbers', 'list', [['value', 'Number', 'text'], ['label', 'Label', 'text']]], ['hero.button', 'Button text', 'text'], ['hero.rating', 'Rating line', 'text']]],
-    ['Video (hero + form section)', [['video.url', 'Video: YouTube, Vimeo or Facebook link, or upload an MP4', 'video'], ['video.poster', 'Cover image (optional)', 'image'],
-      ['video.caption', 'Caption', 'area'], ['video.placeholder', 'Text shown while there is no video', 'text'], ['video.showInHero', 'Show the video in the hero (top) section', 'bool'], ['video.showInForm', 'Show the video in the second (form) section', 'bool'], ['video.fullWidthInForm', 'Second section: full-width video (untick = small, beside the form)', 'bool']]],
-    ['Booking form', [['form.step', 'Small heading', 'text'], ...TT('form'), ['form.text', 'Text', 'area'], ['form.ticks', 'Tick points (one per line)', 'lines'],
-      ...L.map(([k, n]) => ['form.labels.' + k, 'Field label: ' + n, 'text']),
-      ...L.slice(3).map(([k, n]) => ['form.options.' + k, 'Choices for “' + n + '” (one per line)', 'lines']),
-      ['form.consent', 'Consent text', 'area'], ['form.button', 'Button text', 'text'], ['form.privacy', 'Privacy note', 'text'],
-      ['form.bookingUrl', 'Booking calendar link (Calendly, Cal.com…). Blank = thank-you message only', 'text'], ['form.bookingTitle', 'Step 2 heading', 'text'], ['form.bookingButton', 'Step 2 button text', 'text'],
-      ['form.successTitle', 'Thank-you heading', 'text'], ['form.successText', 'Thank-you text', 'area']]],
-    ['What happens in the session', [SHOW('session'), ...TT('session'), ['session.items', 'Cards', 'list', TEXTS]]],
-    ['Who we help', [SHOW('audience'), ...TT('audience'), ['audience.text', 'Text', 'area'], ['audience.items', 'Cards', 'list', TEXTS]]],
-    ['What we do', [SHOW('services'), ...TT('services'), ['services.items', 'Services', 'list', TEXTS]]],
-    ['About San', [SHOW('advocate'), ['advocate.photo', 'Photo', 'image'], ['advocate.eyebrow', 'Small heading', 'text'], ...TT('advocate'), ['advocate.text', 'Story (blank line = new paragraph)', 'area'], ['advocate.signature', 'Signature', 'text']]],
-    ['Recent purchases', [SHOW('purchases'), ...TT('purchases'), ['purchases.text', 'Text', 'area'], ['purchases.items', 'Purchases', 'list', [['image', 'Photo', 'image'], ['price', 'Price', 'text'], ['detail', 'Details', 'text']]]]],
-    ['Events', [SHOW('events'), ...TT('events'), ['events.text', 'Text', 'area'], ['events.items', 'Event photos', 'list', [['image', 'Photo', 'image'], ['caption', 'Caption', 'text']], 'photos']]],
-    ['Six steps', [SHOW('steps'), ...TT('steps'), ['steps.items', 'Steps', 'list', TEXTS]]],
+    ['Header', [['header.logo', 'Logo (light logo: the header is dark)', 'image'], ['header.phone', 'Phone (blank = hidden)', 'text'], ['header.button', 'Button text', 'text']]],
+    ['Hero (top section)', [['hero.background', 'Background image', 'image'], ['hero.overlay', 'Darkness over the background, 0-100 (higher = text easier to read)', 'num'], ['hero.image', 'Right side image (optional)', 'image'], ['hero.imageNote', 'Small note under the right side image', 'text'],
+      EY('hero'), ['hero.title', 'Main heading (**word** = gold)', 'area'], TX('hero'), ['hero.button', 'Button text', 'text'], ['hero.fine', 'Small line under the button', 'text']]],
+    ['Numbers bar', [SHOW('stats'), ['stats.items', 'Numbers', 'list', [['value', 'Number (or ★★★★★)', 'text'], ['label', 'Label', 'text'], ['highlight', 'Highlight this one', 'bool']]]]],
+    ['About San + video', [SHOW('story'), ['story.photo', 'San’s photo', 'image'], ['video.show', 'Show the video box', 'bool'], ['video.url', 'Video: YouTube, Vimeo or Facebook link, or upload an MP4', 'video'], ['video.poster', 'Video cover image (optional)', 'image'], ['video.caption', 'Video caption', 'text'], ['video.placeholder', 'Text shown while there is no video', 'text'],
+      EY('story'), ...TT('story'), ['story.name', 'Name', 'text'], ['story.role', 'Role', 'text'], ['story.text', 'Story (blank line = new paragraph)', 'area'], ['story.metrics', 'Numbers under the video', 'list', [['value', 'Number', 'text'], ['label', 'Label', 'text']]], ['story.button', 'Button text', 'text']]],
+    ['Problems we solve', [SHOW('pains'), EY('pains'), ...TT('pains'), TX('pains'), ['pains.items', 'Points (one per line)', 'lines']]],
+    ['Strategy cards', [SHOW('strategy'), EY('strategy'), ...TT('strategy'), TX('strategy'), ['strategy.items', 'Cards (**word** = bold)', 'list', TEXTS]]],
+    ['Masterclasses / events', [SHOW('events'), ...TT('events'), TX('events'), ['events.items', 'Event photos', 'list', [['image', 'Photo', 'image'], ['caption', 'Title', 'text'], ['detail', 'Details', 'text']], 'photos']]],
+    ['Why PropSeek', [SHOW('why'), ['why.image', 'Photo', 'image'], EY('why'), ...TT('why'), TX('why'), ['why.imageEyebrow', 'Beside the photo: small heading', 'text'], ['why.imageTitle', 'Beside the photo: heading', 'text'], ['why.imageText', 'Beside the photo: text', 'area'],
+      ['why.links', 'Link boxes', 'list', [['title', 'Title', 'text'], ['text', 'Text', 'area'], ['link', 'Link text', 'text'], ['url', 'Link address', 'text']]]]],
+    ['Client purchases', [SHOW('purchases'), EY('purchases'), ['purchases.items', 'Purchases', 'list', [['image', 'Photo', 'image'], ['place', 'Place', 'text'], ['rows', 'Details, one per line, like “Land: 648 m²”', 'lines'], ['note', 'Small note (optional)', 'text']]]]],
     ['Client reviews', [SHOW('reviews'), ...TT('reviews'), ['reviews.summary', 'Rating line', 'text'], ['reviews.pageUrl', 'Your Facebook reviews page link', 'text'], ['reviews.seconds', 'Slide every … seconds (0 = off)', 'num'],
       ['reviews.items', 'Reviews', 'list', [['name', 'Name', 'text'], ['stars', 'Stars (1-5)', 'num'], ['text', 'Review', 'area'], ['facebookUrl', 'Link to this review on Facebook (opens in a popup)', 'text']]]]],
+    ['Booking section + form', [EY('booking'), ...TT('booking'), TX('booking'), ['booking.points', 'Points (one per line)', 'lines'], ['booking.cardTitle', 'Heading of the white box', 'text'],
+      ['form.enabled', 'Ask for details first (saved in Leads). Untick = all buttons open the calendar directly and no leads are saved here', 'bool'],
+      ['form.bookingUrl', 'Booking calendar link (Calendly, Cal.com…). Blank = thank-you message only', 'text'],
+      ...L.map(([k, n]) => ['form.labels.' + k, 'Field label: ' + n, 'text']),
+      ...L.slice(3).map(([k, n]) => ['form.options.' + k, 'Choices for “' + n + '” (one per line)', 'lines']),
+      ['form.consent', 'Consent text', 'area'], ['form.button', 'Form button text', 'text'], ['form.privacy', 'Privacy note', 'text'],
+      ['form.bookingTitle', 'After the form: calendar heading', 'text'], ['form.bookingButton', 'After the form: calendar button', 'text'],
+      ['form.successTitle', 'Thank-you heading (no calendar link)', 'text'], ['form.successText', 'Thank-you text (no calendar link)', 'area'],
+      ['booking.directButton', 'Calendar button (when the form is off)', 'text'], ['booking.directNote', 'Note under it (when the form is off)', 'text']]],
     ['Questions (FAQ)', [SHOW('faq'), ...TT('faq'), ['faq.items', 'Questions (blank answer = hidden)', 'list', [['q', 'Question', 'text'], ['a', 'Answer', 'area']]]]],
-    ['Bottom banner', [SHOW('cta'), ...TT('cta'), ['cta.text', 'Text', 'area'], ['cta.button', 'Button text', 'text']]],
-    ['Footer', [['footer.company', 'Company line', 'text'], ['footer.phone', 'Phone', 'text'], ['footer.email', 'Email', 'text'], ['footer.website', 'Website', 'text'], ['footer.disclaimer', 'Disclaimer', 'area']]],
-    ['Colours & SEO', [['theme.navy', 'Dark colour', 'color'], ['theme.gold', 'Accent colour', 'color'], ['theme.cream', 'Light background', 'color'], ['seo.title', 'Browser tab / search title', 'text'], ['seo.description', 'Search description', 'area']]]
+    ['Footer + mobile button', [['footer.website', 'Website address', 'text'], ['footer.websiteLabel', 'Website link text', 'text'], ['footer.phone', 'Phone', 'text'], ['footer.email', 'Email', 'text'], ['footer.disclaimer', 'Disclaimer', 'area'], ['footer.company', 'Company line', 'text'], ['mobileBar.show', 'Show the sticky booking button on phones', 'bool'], ['mobileBar.button', 'Sticky button text', 'text']]],
+    ['Colours & SEO', [['theme.deep', 'Darkest colour (header, hero, booking, footer)', 'color'], ['theme.navy', 'Dark blue (About San)', 'color'], ['theme.gold', 'Gold (buttons)', 'color'], ['theme.paper', 'Light background', 'color'], ['seo.title', 'Browser tab / search title', 'text'], ['seo.description', 'Search description', 'area']]]
   ];
 
   /* ---------------- uploads ---------------- */
@@ -112,7 +115,7 @@
 
   function listEditor(items, fields, mode) {
     const box = h('div', { className: 'ed-list' });
-    const blank = () => Object.fromEntries(fields.map(([k, , t]) => [k, t === 'num' ? 5 : '']));
+    const blank = () => Object.fromEntries(fields.map(([k, , t]) => [k, t === 'num' ? 5 : t === 'lines' ? [] : t === 'bool' ? false : '']));
     function draw() {
       box.textContent = '';
       items.forEach((item, i) => {
@@ -125,7 +128,7 @@
       });
       const add = h('div', { className: 'ed-add' }, h('button', { type: 'button', className: 'btn ghost sm', textContent: '+ Add', onclick: () => { items.push(blank()); changed(); draw(); } }));
       if (mode === 'photos') add.append(filePicker('⬆ Upload several photos', 'image/*', true, async files => {
-        for (const f of files) { items.push({ image: await upload(f), caption: '' }); changed(); }
+        for (const f of files) { items.push({ image: await upload(f), caption: '', detail: '' }); changed(); }
         draw(); A.toast(files.length + ' photo(s) added. Add captions, then “Save & publish”.');
       }));
       box.append(add);
@@ -134,7 +137,7 @@
     return box;
   }
 
-  const current = () => merge(clone(DEF), A.settings().site_content || {});
+  const current = () => merge(clone(DEF), window.LP_upgradeContent(A.settings().site_content));
 
   function build() {
     const root = $('#edSections'); root.textContent = '';
@@ -150,7 +153,8 @@
 
   // save new content, keeping the previous version for "Undo"
   async function publish(next) {
-    const prev = current();
+    const prev = current(), raw = A.settings().site_content;
+    if (raw && !raw.v) await A.save('site_content_old_design', raw); // first save on the new design
     await A.save('site_content_prev', prev);
     await A.save('site_content', next);
     dirty = false; draft = null;
