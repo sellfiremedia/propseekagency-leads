@@ -1,5 +1,8 @@
 # PropSeek Landing Page + Admin: GitHub Pages + Supabase
 
+## Version 3.1
+- Separate hero background photo for phones, and a background photo for the booking form section (Admin → Landing page).
+
 ## Version 3: new design
 - Page design and text follow the "Make 9 to 5 Work Optional" page, with normal website font sizes.
 - Every image (hero background, optional right side image, San, events, sold photo, purchases, video cover, logo) is changed in **Admin → Landing page**.

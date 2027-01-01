@@ -22,7 +22,7 @@
   const EY = k => [k + '.eyebrow', 'Small heading', 'text'], TX = k => [k + '.text', 'Text', 'area'];
   const SCHEMA = [
     ['Header', [['header.logo', 'Logo (light logo: the header is dark)', 'image'], ['header.phone', 'Phone (blank = hidden)', 'text'], ['header.button', 'Button text', 'text']]],
-    ['Hero (top section)', [['hero.background', 'Background image', 'image'], ['hero.overlay', 'Darkness over the background, 0-100 (higher = text easier to read)', 'num'], ['hero.image', 'Right side image (optional)', 'image'], ['hero.imageNote', 'Small note under the right side image', 'text'],
+    ['Hero (top section)', [['hero.background', 'Background image: computer', 'image'], ['hero.overlay', 'Computer: darkness over the background, 0-100 (higher = text easier to read)', 'num'], ['hero.backgroundMobile', 'Background image: mobile (use a tall photo; blank = same as computer)', 'image'], ['hero.overlayMobile', 'Mobile: darkness over the background, 0-100', 'num'], ['hero.image', 'Right side image (optional)', 'image'], ['hero.imageNote', 'Small note under the right side image', 'text'],
       EY('hero'), ['hero.title', 'Main heading (**word** = gold)', 'area'], TX('hero'), ['hero.button', 'Button text', 'text'], ['hero.fine', 'Small line under the button', 'text']]],
     ['Numbers bar', [SHOW('stats'), ['stats.items', 'Numbers', 'list', [['value', 'Number (or ★★★★★)', 'text'], ['label', 'Label', 'text'], ['highlight', 'Highlight this one', 'bool']]]]],
     ['About San + video', [SHOW('story'), ['story.photo', 'San’s photo', 'image'], ['video.show', 'Show the video box', 'bool'], ['video.url', 'Video: YouTube, Vimeo or Facebook link, or upload an MP4', 'video'], ['video.poster', 'Video cover image (optional)', 'image'], ['video.caption', 'Video caption', 'text'], ['video.placeholder', 'Text shown while there is no video', 'text'],
@@ -35,7 +35,7 @@
     ['Client purchases', [SHOW('purchases'), EY('purchases'), ['purchases.items', 'Purchases', 'list', [['image', 'Photo', 'image'], ['place', 'Place', 'text'], ['rows', 'Details, one per line, like “Land: 648 m²”', 'lines'], ['note', 'Small note (optional)', 'text']]]]],
     ['Client reviews', [SHOW('reviews'), ...TT('reviews'), ['reviews.summary', 'Rating line', 'text'], ['reviews.pageUrl', 'Your Facebook reviews page link', 'text'], ['reviews.seconds', 'Slide every … seconds (0 = off)', 'num'],
       ['reviews.items', 'Reviews', 'list', [['name', 'Name', 'text'], ['stars', 'Stars (1-5)', 'num'], ['text', 'Review', 'area'], ['facebookUrl', 'Link to this review on Facebook (opens in a popup)', 'text']]]]],
-    ['Booking section + form', [EY('booking'), ...TT('booking'), TX('booking'), ['booking.points', 'Points (one per line)', 'lines'], ['booking.cardTitle', 'Heading of the white box', 'text'],
+    ['Booking section + form', [['booking.background', 'Background image (remove = plain dark blue)', 'image'], ['booking.overlay', 'Darkness over the background, 0-100 (higher = text easier to read)', 'num'], EY('booking'), ...TT('booking'), TX('booking'), ['booking.points', 'Points (one per line)', 'lines'], ['booking.cardTitle', 'Heading of the white box', 'text'],
       ['form.enabled', 'Ask for details first (saved in Leads). Untick = all buttons open the calendar directly and no leads are saved here', 'bool'],
       ['form.bookingUrl', 'Booking calendar link (Calendly, Cal.com…). Blank = thank-you message only', 'text'],
       ...L.map(([k, n]) => ['form.labels.' + k, 'Field label: ' + n, 'text']),

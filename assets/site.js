@@ -33,13 +33,18 @@
   const rich = (s, tag = 'strong') => esc(s).replace(/\*\*(.+?)\*\*/g, `<${tag}>$1</${tag}>`);
   const rgb = (hex, d) => { const c = /^#[0-9a-f]{6}$/i.test(hex) ? hex : d; return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); };
 
-  // hero photo with the dark theme colour over it, so the text stays readable
-  function heroBg() {
-    const src = url(C.hero.background); if (!src) return '';
-    const c = rgb(C.theme.deep, '#0a2036').join(','), a = Math.max(0, Math.min(100, +C.hero.overlay || 0)) / 100;
-    const shade = url(C.hero.image) ? `rgba(${c},${a}),rgba(${c},${a})` : `rgba(${c},${a}) 0%,rgba(${c},${a}) 38%,rgba(${c},${a * .25}) 80%`;
+  // background photos with the dark theme colour over them, so the text stays readable
+  const pct = v => Math.max(0, Math.min(100, +v || 0)) / 100;
+  function bgPhoto(src, cls, shade) {
+    src = url(src); if (!src) return '';
+    const c = rgb(C.theme.deep, '#0a2036').join(',');
     const safe = src.replace(/["'()\\\s]/g, x => '%' + x.charCodeAt(0).toString(16).padStart(2, '0'));
-    return `<div class="hero-bg" style="background-image:url('${esc(safe)}')"></div><div class="hero-shade" style="background:linear-gradient(90deg,${shade});--shade:rgba(${c},${a})"></div>`;
+    return `<div class="bg ${cls}" style="background-image:linear-gradient(${shade(a => `rgba(${c},${a})`)}),url('${esc(safe)}')"></div>`;
+  }
+  function heroBg() {
+    const h = C.hero, a = pct(h.overlay), m = pct(h.overlayMobile), phone = url(h.backgroundMobile) || url(h.background);
+    return bgPhoto(h.background, 'wide', k => url(h.image) ? `${k(a)},${k(a)}` : `90deg,${k(a)} 0%,${k(a)} 38%,${k(a * .25)} 80%`)
+      + bgPhoto(phone, 'phone-only', k => `${k(m)},${k(m)}`);
   }
 
   /* ---------------- sections ---------------- */
@@ -106,7 +111,7 @@
     </div></section>`;
 
     const K = C.booking, points = list(K.points).length ? `<ul>${list(K.points).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
-    out += `<section class="section booking" id="register"><div class="wrap two"><div>${head(K)}${F.enabled ? points : ''}</div><div class="booking-card" id="formCard"><h3>${esc(K.cardTitle)}</h3>${F.enabled ? `
+    out += `<section class="section booking" id="register">${bgPhoto(K.background, '', k => `${k(pct(K.overlay))},${k(pct(K.overlay))}`)}<div class="wrap two"><div>${head(K)}${F.enabled ? points : ''}</div><div class="booking-card" id="formCard"><h3>${esc(K.cardTitle)}</h3>${F.enabled ? `
     <form id="leadForm" novalidate>
       <div class="fields">
         ${field('first_name', L.firstName, 'text', 'autocomplete="given-name" maxlength="100" placeholder="Your first name"')}

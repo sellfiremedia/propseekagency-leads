@@ -23,6 +23,8 @@ window.LP_DEFAULT_CONTENT = {
   "hero": {
     "background": "assets/img/hero.webp",
     "overlay": 90,
+    "backgroundMobile": "assets/img/hero-mobile.webp",
+    "overlayMobile": 72,
     "image": "",
     "imageNote": "",
     "eyebrow": "Your path to financial freedom",
@@ -283,6 +285,8 @@ window.LP_DEFAULT_CONTENT = {
     ]
   },
   "booking": {
+    "background": "assets/img/booking-bg.webp",
+    "overlay": 82,
     "eyebrow": "Take the first step",
     "title": "Let's work towards your financial freedom.",
     "text": "Book a confidential conversation with San about your property goals and what a property investment strategy could look like for you. No obligation.",
@@ -435,14 +439,21 @@ window.LP_mergeContent = function merge(base, over) {
 /* Content saved with the earlier design (no "v") is not mixed into this one. Only the things you
    added yourself are carried over: logo, hero photo, video, form choices, reviews and event photos. */
 window.LP_upgradeContent = function (old) {
-  if (!old || typeof old !== 'object' || old.v >= 3) return old || {};
-  var D = window.LP_DEFAULT_CONTENT, out = { v: 3 };
+  var D = window.LP_DEFAULT_CONTENT;
+  if (!old || typeof old !== 'object') return {};
+  // your own hero photo is also used on phones until you add a separate mobile photo
+  if (old.hero && old.hero.background !== undefined && old.hero.background !== '' && old.hero.background !== D.hero.background && old.hero.backgroundMobile === undefined) {
+    old = Object.assign({}, old, { hero: Object.assign({}, old.hero, { backgroundMobile: '' }) });
+  }
+  if (old.v >= 3) return old;
+  var out = { v: 3 };
   function keep(sec, keys) {
     if (!old[sec]) return;
     keys.forEach(function (k) { var x = old[sec][k]; if (x !== undefined && x !== '' && x !== null) { (out[sec] = out[sec] || {})[k] = x; } });
   }
   keep('header', ['logo']);
   keep('hero', ['background', 'image']);
+  if (out.hero && out.hero.background && old.hero.backgroundMobile === '') out.hero.backgroundMobile = '';
   keep('video', ['url', 'poster']);
   keep('form', ['labels', 'options', 'consent', 'button', 'privacy', 'successTitle', 'successText', 'bookingUrl', 'bookingTitle', 'bookingButton']);
   keep('reviews', ['show', 'title', 'summary', 'pageUrl', 'seconds', 'items']);
