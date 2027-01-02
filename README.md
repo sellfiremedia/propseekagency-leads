@@ -1,5 +1,8 @@
 # PropSeek Landing Page + Admin: GitHub Pages + Supabase
 
+## Version 3.2
+- Sticky header (Admin → Landing page → Header) and **Section order** (Admin → Landing page, first box).
+
 ## Version 3.1
 - Separate hero background photo for phones, and a background photo for the booking form section (Admin → Landing page).
 

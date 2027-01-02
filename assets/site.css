@@ -1,6 +1,7 @@
 :root{--deep:#0a2036;--navy:#132f4a;--gold:#d9b56e;--paper:#f5f7f9;--gold-d:#8f6b2e;--ink:#182e43;--muted:#526374;--line:#dce2e6;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+html.has-sticky{scroll-padding-top:66px}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Arial,Helvetica,sans-serif}
 body.loading #page{visibility:hidden}
 h1,h2,h3,p,ul,dl,dd,figure,blockquote{margin:0}
@@ -30,6 +31,11 @@ p{color:var(--muted)}
 /* header + hero */
 .topbar{background:var(--deep);color:#fff;border-bottom:1px solid #ffffff1c}
 .topbar .wrap{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.topbar.sticky{position:sticky;top:0;z-index:40;transition:box-shadow .2s}
+.topbar .wrap,.topbar .logo img{transition:min-height .2s,height .2s}
+.topbar.small{box-shadow:0 4px 18px #0000004d}
+.topbar.small .wrap{min-height:66px}
+.topbar.small .logo img{height:48px}
 .logo{font:bold 28px var(--serif);text-decoration:none}
 .logo img{height:62px;width:auto}
 .top-r{display:flex;align-items:center;gap:20px}
@@ -119,6 +125,12 @@ p{color:var(--muted)}
 .case .note{font-size:12.5px;margin-top:12px}
 .case img{width:100%;height:100%;min-height:280px;max-height:380px;object-fit:cover}
 
+/* purchases continue the Why PropSeek section when they follow it */
+#why+#purchases{padding-top:0}
+#why:has(+#purchases){padding-bottom:0}
+#purchases .case:first-child{margin-top:0}
+#why+#purchases .case:first-child{margin-top:24px}
+
 /* review slideshow */
 .slider{margin-top:28px}
 .track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -199,6 +211,8 @@ p{color:var(--muted)}
 @media(max-width:650px){
   .topbar .wrap{min-height:70px}
   .logo img{height:50px}
+  .topbar.small .wrap{min-height:58px}
+  .topbar.small .logo img{height:42px}
   .nav-cta{font-size:13px;padding:10px 13px}
   .phone{display:none}
   .section{padding:50px 0}

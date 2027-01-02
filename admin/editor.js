@@ -20,8 +20,10 @@
   const TEXTS = [['title', 'Title', 'text'], ['text', 'Text', 'area']];
   const L = [['firstName', 'First name'], ['mobile', 'Mobile'], ['email', 'Email'], ['state', 'State'], ['lookingTo', 'Looking to do'], ['equity', 'Equity / savings'], ['timeline', 'Timeline'], ['preapproval', 'Pre-approval']];
   const EY = k => [k + '.eyebrow', 'Small heading', 'text'], TX = k => [k + '.text', 'Text', 'area'];
+  const SECTION_NAMES = { stats: 'Numbers bar', story: 'About San + video', pains: 'Problems we solve', strategy: 'Strategy cards', events: 'Masterclasses / events', reviews: 'Client reviews (What our clients say)', why: 'Why PropSeek', purchases: 'Client purchases', booking: 'Booking section + form', faq: 'Questions (FAQ)' };
   const SCHEMA = [
-    ['Header', [['header.logo', 'Logo (light logo: the header is dark)', 'image'], ['header.phone', 'Phone (blank = hidden)', 'text'], ['header.button', 'Button text', 'text']]],
+    ['Section order', [['layout.order', 'Use ↑ ↓ or drag to change the order on the page. The header and hero stay at the top, the footer at the bottom.', 'order']]],
+    ['Header', [['header.logo', 'Logo (light logo: the header is dark)', 'image'], ['header.phone', 'Phone (blank = hidden)', 'text'], ['header.button', 'Button text', 'text'], ['header.sticky', 'Keep the header at the top while scrolling', 'bool']]],
     ['Hero (top section)', [['hero.background', 'Background image: computer', 'image'], ['hero.overlay', 'Computer: darkness over the background, 0-100 (higher = text easier to read)', 'num'], ['hero.backgroundMobile', 'Background image: mobile (use a tall photo; blank = same as computer)', 'image'], ['hero.overlayMobile', 'Mobile: darkness over the background, 0-100', 'num'], ['hero.image', 'Right side image (optional)', 'image'], ['hero.imageNote', 'Small note under the right side image', 'text'],
       EY('hero'), ['hero.title', 'Main heading (**word** = gold)', 'area'], TX('hero'), ['hero.button', 'Button text', 'text'], ['hero.fine', 'Small line under the button', 'text']]],
     ['Numbers bar', [SHOW('stats'), ['stats.items', 'Numbers', 'list', [['value', 'Number (or ★★★★★)', 'text'], ['label', 'Label', 'text'], ['highlight', 'Highlight this one', 'bool']]]]],
@@ -108,9 +110,32 @@
       wrap.append(h('div', { className: 'ed-media' }, thumb, text,
         filePicker('Upload', type === 'image' ? 'image/*' : 'video/mp4,video/webm', false, async f => { put(await upload(f[0])); A.toast('Uploaded. Now click “Save & publish”.'); }),
         h('button', { type: 'button', className: 'x', title: 'Remove', textContent: '×', onclick: () => put('') })));
-    } else if (type === 'list') wrap.append(listEditor(obj[key], extra[0], extra[1]));
+    } else if (type === 'order') wrap.append(orderEditor(obj, key));
+    else if (type === 'list') wrap.append(listEditor(obj[key], extra[0], extra[1]));
     else wrap.append(h('input', { value: obj[key] || '', oninput: e => set(e.target.value) }));
     return wrap;
+  }
+
+  function orderEditor(obj, key) {
+    const box = h('div', { className: 'ed-order' });
+    let from = -1;
+    const move = (a, b) => {
+      const o = window.LP_sectionOrder(obj[key]);
+      if (a < 0 || b < 0 || b >= o.length || a === b) return;
+      o.splice(b, 0, o.splice(a, 1)[0]); obj[key] = o; changed(); draw();
+    };
+    function draw() {
+      box.textContent = '';
+      const o = window.LP_sectionOrder(obj[key]);
+      o.forEach((k, i) => {
+        const btn = (t, title, to) => h('button', { type: 'button', className: 'btn ghost sm', textContent: t, title, disabled: to < 0 || to >= o.length, onclick: () => move(i, to) });
+        box.append(h('div', { className: 'ed-item ed-item-h', draggable: true, ondragstart: e => { from = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k); },
+          ondragover: e => { if (from >= 0) e.preventDefault(); }, ondrop: e => { e.preventDefault(); const f = from; from = -1; move(f, i); }, ondragend: () => { from = -1; } },
+          h('b', { textContent: '☰  ' + (i + 1) + '. ' + SECTION_NAMES[k] }), h('span', {}, btn('↑', 'Move up', i - 1), btn('↓', 'Move down', i + 1))));
+      });
+    }
+    draw();
+    return box;
   }
 
   function listEditor(items, fields, mode) {

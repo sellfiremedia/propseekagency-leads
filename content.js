@@ -18,7 +18,11 @@ window.LP_DEFAULT_CONTENT = {
   "header": {
     "logo": "assets/logo.webp",
     "phone": "",
-    "button": "Book a strategy session"
+    "button": "Book a strategy session",
+    "sticky": true
+  },
+  "layout": {
+    "order": ["stats", "story", "pains", "strategy", "events", "reviews", "why", "purchases", "booking", "faq"]
   },
   "hero": {
     "background": "assets/img/hero.webp",
@@ -421,6 +425,13 @@ window.LP_DEFAULT_CONTENT = {
     "show": true,
     "button": "Book Your Strategy Session"
   }
+};
+
+/* Section order from the admin: unknown names are ignored, missing ones are added at the end. */
+window.LP_sectionOrder = function (saved) {
+  var all = window.LP_DEFAULT_CONTENT.layout.order;
+  var out = (Array.isArray(saved) ? saved : []).filter(function (k, i, a) { return all.indexOf(k) >= 0 && a.indexOf(k) === i; });
+  return out.concat(all.filter(function (k) { return out.indexOf(k) < 0; }));
 };
 
 /* Merge saved content over the defaults: objects merge, lists are replaced. */

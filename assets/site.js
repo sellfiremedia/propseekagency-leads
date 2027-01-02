@@ -68,7 +68,7 @@
     const H = C.header, h = C.hero, F = C.form, L = F.labels, O = F.options, f = C.footer;
     const logoHtml = `<a href="#top" class="logo">${url(H.logo) ? `<img src="${esc(url(H.logo))}" alt="PropSeek Buyers Agency">` : 'PropSeek'}</a>`;
     let out = `
-<header class="topbar" id="top"><div class="wrap">${logoHtml}
+<header class="topbar${H.sticky ? ' sticky' : ''}"><div class="wrap">${logoHtml}
   <div class="top-r">${H.phone ? `<a class="phone" href="${esc(tel(H.phone))}">${esc(H.phone)}</a>` : ''}${btn(H.button, 'nav-cta')}</div></div></header>
 <main>
 <section class="hero${url(h.image) ? '' : ' solo'}" id="hero">${heroBg()}<div class="wrap"><div>
@@ -76,34 +76,35 @@
   ${url(h.image) ? `<div><div class="image-wrap"><img class="hero-photo" src="${esc(url(h.image))}" alt=""></div>${h.imageNote ? `<div class="image-note">${esc(h.imageNote)}</div>` : ''}</div>` : ''}
 </div></section>`;
 
-    const N = C.stats;
-    if (N.show && list(N.items).length) out += `<section class="stats" aria-label="PropSeek experience"><div class="wrap">${list(N.items).map(x => `<div class="stat${x.highlight ? ' hot' : ''}"><strong${/^★+$/.test(x.value) ? ` class="rating" aria-label="${x.value.length} stars"` : ''}>${esc(x.value)}</strong><span>${esc(x.label)}</span></div>`).join('')}</div></section>`;
+    const sec = {}, N = C.stats;
+    if (N.show && list(N.items).length) sec.stats = `<section class="stats" aria-label="PropSeek experience"><div class="wrap">${list(N.items).map(x => `<div class="stat${x.highlight ? ' hot' : ''}"><strong${/^★+$/.test(x.value) ? ` class="rating" aria-label="${x.value.length} stars"` : ''}>${esc(x.value)}</strong><span>${esc(x.label)}</span></div>`).join('')}</div></section>`;
 
     const S = C.story, V = C.video;
-    if (S.show) out += `<section class="section story" id="about"><div class="wrap">${kick(S.eyebrow)}<h2>${rich(S.title)}</h2><div class="founder-grid"><div>
+    if (S.show) sec.story = `<section class="section story" id="about"><div class="wrap">${kick(S.eyebrow)}<h2>${rich(S.title)}</h2><div class="founder-grid"><div>
       ${V.show ? videoHtml() : ''}
       ${list(S.metrics).length ? `<div class="metrics">${list(S.metrics).map(x => `<div><strong>${esc(x.value)}</strong><span>${esc(x.label)}</span></div>`).join('')}</div>` : ''}</div>
       <div class="founder-copy"><div class="founder">${pic(S.photo, S.name, 'portrait')}<p class="signature">${esc(S.name)}<span>${esc(S.role)}</span></p></div>
       ${String(S.text || '').split(/\n\s*\n/).map(p => `<p class="lead">${rich(p)}</p>`).join('')}${btn(S.button)}</div></div></div></section>`;
 
     const P = C.pains;
-    if (P.show) out += `<section class="section"><div class="wrap two"><div>${head(P)}</div><div class="pains">${list(P.items).map(x => `<div class="pain"><span class="check" aria-hidden="true">✓</span>${esc(x)}</div>`).join('')}</div></div></section>`;
+    if (P.show) sec.pains = `<section class="section"><div class="wrap two"><div>${head(P)}</div><div class="pains">${list(P.items).map(x => `<div class="pain"><span class="check" aria-hidden="true">✓</span>${esc(x)}</div>`).join('')}</div></div></section>`;
 
     const T = C.strategy;
-    if (T.show) out += `<section class="section pale"><div class="wrap">${head(T)}<div class="grid">${list(T.items).map(x => `<article class="step"><h3>${esc(x.title)}</h3><p>${rich(x.text)}</p></article>`).join('')}</div></div></section>`;
+    if (T.show) sec.strategy = `<section class="section pale"><div class="wrap">${head(T)}<div class="grid">${list(T.items).map(x => `<article class="step"><h3>${esc(x.title)}</h3><p>${rich(x.text)}</p></article>`).join('')}</div></div></section>`;
 
     const E = C.events;
-    if (E.show && list(E.items).length) out += `<section class="section line" id="events"><div class="wrap">${head(E)}<div class="event-grid">${list(E.items).map(x => `<figure class="event">${pic(x.image, x.caption)}${x.caption || x.detail ? `<figcaption><strong>${esc(x.caption)}</strong><span>${esc(x.detail)}</span></figcaption>` : ''}</figure>`).join('')}</div></div></section>`;
+    if (E.show && list(E.items).length) sec.events = `<section class="section line" id="events"><div class="wrap">${head(E)}<div class="event-grid">${list(E.items).map(x => `<figure class="event">${pic(x.image, x.caption)}${x.caption || x.detail ? `<figcaption><strong>${esc(x.caption)}</strong><span>${esc(x.detail)}</span></figcaption>` : ''}</figure>`).join('')}</div></div></section>`;
 
-    const W = C.why, B = C.purchases, cases = B.show ? list(B.items) : [];
-    if (W.show || cases.length) out += `<section class="section" id="purchases"><div class="wrap">${W.show ? `${head(W)}
+    const W = C.why, B = C.purchases, cases = list(B.items);
+    if (W.show) sec.why = `<section class="section" id="why"><div class="wrap">${head(W)}
       ${url(W.image) || W.imageTitle ? `<div class="sold${url(W.image) ? '' : ' nopic'}">${pic(W.image, W.imageText)}<div class="sold-copy">${kick(W.imageEyebrow)}<h3>${esc(W.imageTitle)}</h3><p>${esc(W.imageText)}</p></div></div>` : ''}
-      <div class="proof-row">${list(W.links).map(x => `<div class="proof"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${url(x.url) ? `<a href="${esc(url(x.url))}" ${ext}>${esc(x.link)}</a>` : ''}</div>`).join('')}</div>` : ''}
-      ${cases.map(x => `<article class="case${url(x.image) ? '' : ' nopic'}"><div class="case-copy">${kick(B.eyebrow)}<h3>${esc(x.place)}</h3><dl>${list(x.rows).map(r => { const i = r.indexOf(':'); return i < 0 ? `<div><dd>${esc(r)}</dd></div>` : `<div><dt>${esc(r.slice(0, i).trim())}</dt><dd>${esc(r.slice(i + 1).trim())}</dd></div>`; }).join('')}</dl>${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}</div>${pic(x.image, 'Property purchased in ' + x.place)}</article>`).join('')}
+      <div class="proof-row">${list(W.links).map(x => `<div class="proof"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${url(x.url) ? `<a href="${esc(url(x.url))}" ${ext}>${esc(x.link)}</a>` : ''}</div>`).join('')}</div>
+    </div></section>`;
+    if (B.show && cases.length) sec.purchases = `<section class="section" id="purchases"><div class="wrap">${cases.map(x => `<article class="case${url(x.image) ? '' : ' nopic'}"><div class="case-copy">${kick(B.eyebrow)}<h3>${esc(x.place)}</h3><dl>${list(x.rows).map(r => { const i = r.indexOf(':'); return i < 0 ? `<div><dd>${esc(r)}</dd></div>` : `<div><dt>${esc(r.slice(0, i).trim())}</dt><dd>${esc(r.slice(i + 1).trim())}</dd></div>`; }).join('')}</dl>${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}</div>${pic(x.image, 'Property purchased in ' + x.place)}</article>`).join('')}
     </div></section>`;
 
     const R = C.reviews;
-    if (R.show && list(R.items).length) out += `<section class="section pale" id="reviews"><div class="wrap center">
+    if (R.show && list(R.items).length) sec.reviews = `<section class="section pale" id="reviews"><div class="wrap center">
       <h2>${esc(R.title)}</h2>
       ${R.summary ? `<p><span class="stars">★★★★★</span> ${url(R.pageUrl) ? `<a href="${esc(url(R.pageUrl))}" ${ext}>${esc(R.summary)}</a>` : esc(R.summary)}</p>` : ''}
       <div class="slider"><div class="track" id="track">${list(R.items).map((x, i) => `<button type="button" class="review" data-review="${i}"><span class="stars">${stars(x.stars)}</span><span>“${esc(x.text)}”</span><b>${esc(x.name)}</b>${url(x.facebookUrl) ? '<small>View on Facebook →</small>' : ''}</button>`).join('')}</div>
@@ -111,7 +112,7 @@
     </div></section>`;
 
     const K = C.booking, points = list(K.points).length ? `<ul>${list(K.points).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
-    out += `<section class="section booking" id="register">${bgPhoto(K.background, '', k => `${k(pct(K.overlay))},${k(pct(K.overlay))}`)}<div class="wrap two"><div>${head(K)}${F.enabled ? points : ''}</div><div class="booking-card" id="formCard"><h3>${esc(K.cardTitle)}</h3>${F.enabled ? `
+    sec.booking = `<section class="section booking" id="register">${bgPhoto(K.background, '', k => `${k(pct(K.overlay))},${k(pct(K.overlay))}`)}<div class="wrap two"><div>${head(K)}${F.enabled ? points : ''}</div><div class="booking-card" id="formCard"><h3>${esc(K.cardTitle)}</h3>${F.enabled ? `
     <form id="leadForm" novalidate>
       <div class="fields">
         ${field('first_name', L.firstName, 'text', 'autocomplete="given-name" maxlength="100" placeholder="Your first name"')}
@@ -132,9 +133,10 @@
     <div class="success" aria-live="polite" id="success"></div>` : `${points}${btn(K.directButton)}<p class="fine">${esc(K.directNote)}</p>`}</div></div></section>`;
 
     const Q = C.faq, qs = list(Q.items).filter(x => x.q && x.a); // questions without an answer stay hidden
-    if (Q.show && qs.length) out += `<section class="section pale"><div class="wrap faq"><h2>${esc(Q.title)}</h2>${qs.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div></section>`;
+    if (Q.show && qs.length) sec.faq = `<section class="section pale"><div class="wrap faq"><h2>${esc(Q.title)}</h2>${qs.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div></section>`;
 
     const site = f.website ? (/^https?:/i.test(f.website) ? f.website : 'https://' + f.website) : '';
+    out += LP_sectionOrder(C.layout.order).map(k => sec[k] || '').join('');
     out += `</main><footer class="foot"><div class="wrap"><div class="foothead">${logoHtml}<div>${[
       f.phone && `<a href="${esc(tel(f.phone))}">${esc(f.phone)}</a>`,
       f.email && `<a href="mailto:${esc(f.email)}">${esc(f.email)}</a>`,
@@ -146,11 +148,19 @@
     const md = $('meta[name="description"]'); if (md) md.content = C.seo.description;
     for (const k of ['deep', 'navy', 'gold', 'paper']) if (/^#[0-9a-f]{6}$/i.test(C.theme[k])) document.documentElement.style.setProperty('--' + k, C.theme[k]);
     if (F.enabled) bindForm();
-    bindSlider();
+    bindSlider(); headerSize();
+    document.documentElement.classList.toggle('has-sticky', !!H.sticky);
     // the sticky mobile button gets out of the way while the form is on screen
     const bar = $('#mcta');
     if (bar && 'IntersectionObserver' in window) new IntersectionObserver(e => bar.classList.toggle('off', e[e.length - 1].isIntersecting)).observe($('#register'));
   }
+
+  // sticky header gets smaller after scrolling (two limits, so it never flickers between sizes)
+  function headerSize() {
+    const t = $('.topbar.sticky'); if (!t) return;
+    if (scrollY > 90) t.classList.add('small'); else if (scrollY < 10) t.classList.remove('small');
+  }
+  window.addEventListener('scroll', headerSize, { passive: true });
 
   /* ---------------- review slideshow ---------------- */
   function bindSlider() {

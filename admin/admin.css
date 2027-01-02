@@ -186,3 +186,5 @@ textarea{width:100%;resize:vertical}
 #upInfo{margin:10px 0;padding-left:18px;word-break:break-word}
 #upBackup,#upUndo{margin:0 6px 6px 0}
 .settings input[type=file]{width:100%}
+
+.ed-order .ed-item{cursor:grab;margin-bottom:6px;padding:8px 12px}
